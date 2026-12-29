@@ -1,2 +1,59 @@
-# fcooper8472.github.io
-Personal website
+# ferguscooper.uk
+
+Fergus Cooper's personal website, at <https://ferguscooper.uk/>.
+
+## Running it locally
+
+The site is built with [Zensical](https://zensical.org/), from the Markdown in `docs/` and the settings in `zensical.toml`.
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/zensical serve                          # http://localhost:8000, rebuilds on save
+.venv/bin/zensical build --clean --strict         # as CI builds it
+```
+
+## House rules
+
+The site promises its visitors no cookies, nothing loaded from other sites, and nothing stored in the browser but their choice of light or dark mode (`docs/privacy.md`).
+So no cookie consent banner is needed, and none must ever be.
+To keep it that way:
+
+- **Nothing from other sites:** no Google Fonts (`theme.font` is false; the fonts are in `docs/assets/fonts/`), no embedded videos, maps or posts (link to them instead), and no theme features that load from a CDN (Mermaid diagrams, maths, image lightboxes).
+- **Nothing stored but the light or dark mode:** no `announce.dismiss`, no instant navigation, and no `repo_url` (with it, the theme fetches the repository's star counts from api.github.com and keeps them in session storage).
+- **Cloudflare stays DNS only:** the domain's records are not proxied, so Cloudflare can't add cookies or scripts to the pages.
+
+Anything that would change what the privacy policy says (analytics included) is a decision: update `docs/privacy.md` and the checks with it.
+
+## Automated checks
+
+Every pull request and every push to `main` runs these, and `main` is only deployed if they pass:
+
+- **The build:** `zensical build --strict`, which fails on broken links.
+- **Accessibility and privacy:** `tests/check_site.py` loads every page of the built site in headless Chromium and checks it against WCAG 2.2 AA with axe-core, in light and dark mode, with search and the phone menu open.
+  It also checks reflow at 320 px, wider text spacing, reduced motion and visible keyboard focus, and that the site sets no cookies, stores nothing but the light or dark mode, and loads nothing from other sites.
+- **The workflows:** zizmor audits `.github/` for security problems, on pull requests and weekly.
+
+To run the site checks locally:
+
+```bash
+.venv/bin/pip install -r requirements-test.txt
+.venv/bin/playwright install chromium             # once
+npm ci --ignore-scripts                           # axe-core
+.venv/bin/zensical build --clean --strict
+.venv/bin/python tests/check_site.py site node_modules/axe-core/axe.min.js
+```
+
+Dependabot proposes updates to the actions and to the Python and npm dependencies weekly, after a 14-day cooldown.
+
+## Licences
+
+The code in this repository is released under the MIT licence (`LICENSE`).
+The writing in `docs/` is not covered by it.
+
+Third-party assets keep their own licences, beside them:
+
+| Asset | Location | Licence |
+| :- | :- | :- |
+| Noto Sans, from [Fontsource](https://fontsource.org/) 5.3.0 | `docs/assets/fonts/` | SIL Open Font License 1.1 (`OFL-NotoSans.txt`) |
+| JetBrains Mono, from [Fontsource](https://fontsource.org/) 6.0.1 | `docs/assets/fonts/` | SIL Open Font License 1.1 (`OFL-JetBrainsMono.txt`) |

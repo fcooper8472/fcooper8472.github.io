@@ -1,0 +1,2 @@
+# Pinned exactly while Zensical is in beta (0.x); Dependabot proposes updates.
+zensical==0.1.8
