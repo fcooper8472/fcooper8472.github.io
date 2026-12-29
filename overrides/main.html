@@ -9,6 +9,8 @@
     the page's title and description, and the home page's photo as a JPEG,
     which every such site can read. The sites fetch these themselves, so
     nothing is loaded from them into the page.
+  - The monogram as an SVG tab icon, after the theme's PNG one so browsers
+    that can use it pick it, and as the icon for a phone's home screen.
 -#}
 {% extends "base.html" %}
 
@@ -37,6 +39,8 @@
 {% endblock %}
 
 {% block extrahead %}
+  <link rel="icon" href="{{ 'assets/images/monogram.svg' | url }}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{{ 'assets/images/apple-touch-icon.png' | url }}">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="{{ config.site_name | e }}">
   <meta property="og:title" content="{{ page_title() | e }}">
