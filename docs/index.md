@@ -12,7 +12,8 @@ hide:
 <span>Principal Research Software Engineer</span> <span>at the University of Oxford.</span>
 { .fc-intro__role }
 
-[GitHub](https://github.com/fcooper8472){ target="_blank" rel="noopener" }
+[:fontawesome-brands-github: GitHub](https://github.com/fcooper8472){ target="_blank" rel="noopener" }
+[:fontawesome-brands-linkedin: LinkedIn](https://www.linkedin.com/in/fergus-cooper-8141bb171/){ target="_blank" rel="noopener" }
 { .fc-intro__links }
 
 </div>

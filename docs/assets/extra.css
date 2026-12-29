@@ -176,9 +176,20 @@
   text-wrap: balance;
 }
 
+/* Profile links (GitHub, LinkedIn): each a brand icon and its name, in a row
+   spaced like the footer's links, wrapping on narrow screens. */
 .md-typeset .fc-intro__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.4rem;
   margin: 0;
   font-size: 0.9rem;
+}
+
+.md-typeset .fc-intro__links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
 }
 
 /* The footer's links (zensical.toml's copyright), spaced apart and wrapping
