@@ -200,6 +200,40 @@
   gap: 0.3rem 1.2rem;
 }
 
+/* The "under construction" notice under a page's title (overrides/main.html):
+   a tint of the accent colour, with the icon in the accent itself. */
+.md-typeset .fc-construction {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 0 0 1.6em;
+  padding: 0.6rem 0.9rem;
+  border-radius: 0.4rem;
+  background: var(--md-accent-fg-color--transparent);
+}
+
+.md-typeset .fc-construction p {
+  margin: 0;
+}
+
+/* Each sentence breaks only between the two, unless it's wider than the
+   screen. */
+.md-typeset .fc-construction p > span {
+  display: inline-block;
+}
+
+.fc-construction__icon {
+  display: flex;
+  flex: none;
+  color: var(--md-accent-fg-color);
+}
+
+.fc-construction__icon svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: none;
+}
+
 /* No repository slot in the header: there is no repo_url (see
    zensical.toml), but the theme keeps the slot's width, which pushed the
    header's buttons well short of the footer's right edge. */
@@ -218,6 +252,11 @@
 
 .md-header__option {
   translate: 0.2rem 0;
+}
+
+/* The tabs' text likewise starts 0.2rem inside the page's text edge. */
+.md-tabs__list {
+  translate: -0.2rem 0;
 }
 
 .md-social {
