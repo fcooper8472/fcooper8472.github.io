@@ -26,7 +26,8 @@ extra_css = ["assets/extra.css"]
 
 [project.theme]
 language = "en"
-# Template overrides: overrides/main.html adds Plausible to every page.
+# Template overrides: overrides/main.html adds Plausible, page titles and link
+# previews to every page.
 custom_dir = "overrides"
 # Off: the starter's announce.dismiss (it keeps a dismissed banner in local
 # storage), and navigation.instant, navigation.instant.prefetch and
@@ -38,7 +39,6 @@ features = [
   "content.tooltips",
   "navigation.footer",
   "navigation.top",
-  "search.highlight",
 ]
 # No Google Fonts: Noto Sans and JetBrains Mono are self-hosted, see the top
 # of extra.css.
@@ -68,6 +68,10 @@ primary = "custom"
 accent = "custom"
 toggle.icon = "lucide/moon"
 toggle.name = "Switch to system preference"
+
+# No search: the site is a handful of pages, all in the nav and footer.
+[project.plugins.search]
+enabled = false
 
 [project.extra]
 # No "Made with Zensical" in the footer.

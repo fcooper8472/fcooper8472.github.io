@@ -64,13 +64,15 @@
 
 /* The site's colours, taken from the home page's photo (the palette's
    primary and accent are "custom" in zensical.toml): links in the green of
-   the shirt, and hover, keyboard focus, the current page and search's
-   matches in the copper of the bookcase behind. Dark mode has paler
-   versions of both, sage and amber. Contrast (WCAG 1.4.3, 4.5:1), checked
-   when these were chosen: light, green 7.6:1 on white, copper 6.2:1 on
-   white and 5.4:1 on its own tint; dark, sage 8.6:1 or more and amber 8.2:1
-   or more on the theme's dark backgrounds, and amber 6.7:1 or more on its
-   tint. White on the green (the primary button) is 7.6:1. */
+   the shirt, and hover, keyboard focus and the current page in the copper
+   of the bookcase behind. Dark mode has paler versions of both: sage, near
+   the hue of the shirt's dark checks (129 degrees) but a touch more yellow
+   (124) and kept greyish (16% saturation), so it doesn't turn minty; and
+   amber. Contrast (WCAG 1.4.3, 4.5:1), checked when these were chosen:
+   light, green 7.6:1 on white, copper 6.2:1 on white and 5.4:1 on its own
+   tint; dark, sage 8.0:1 on the page and 6.6:1 on the footer, amber 8.2:1
+   or more on the theme's dark backgrounds and 6.7:1 or more on its tint.
+   White on the green (the primary button) is 7.6:1. */
 [data-md-color-scheme="default"] {
   --md-primary-fg-color: #2f5d46;
   --md-primary-fg-color--light: #4a7a61;
@@ -90,7 +92,7 @@
   --md-primary-fg-color--dark: #234735;
   --md-primary-bg-color: #fff;
   --md-primary-bg-color--light: rgba(255, 255, 255, 0.7);
-  --md-typeset-a-color: #9bc8aa;
+  --md-typeset-a-color: #8fae91;
   --md-accent-fg-color: #e0b07a;
   --md-accent-fg-color--transparent: rgba(224, 176, 122, 0.1);
   --md-accent-bg-color: #1e2129;
@@ -185,6 +187,36 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.3rem 1.2rem;
+}
+
+/* No repository slot in the header: there is no repo_url (see
+   zensical.toml), but the theme keeps the slot's width, which pushed the
+   header's buttons well short of the footer's right edge. */
+.md-header__source {
+  display: none;
+}
+
+/* The header's and footer's outermost icons line up with the page's text,
+   at both edges, so the two bars match: each icon sits 0.2rem inside its
+   button, so the buttons move out by that much (visually only, so the
+   layout is unchanged). The footer's GitHub link is on the right beside the
+   copyright from 45em, and on the left beneath it below that. */
+.md-header__inner > .md-header__button {
+  translate: -0.2rem 0;
+}
+
+.md-header__option {
+  translate: 0.2rem 0;
+}
+
+.md-social {
+  translate: -0.2rem 0;
+}
+
+@media screen and (min-width: 45em) {
+  .md-social {
+    translate: 0.2rem 0;
+  }
 }
 
 /* On narrow screens the header title (the site name, or the page title once
