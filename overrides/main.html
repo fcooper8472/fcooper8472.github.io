@@ -11,6 +11,12 @@
     nothing is loaded from them into the page.
   - The monogram as an SVG tab icon, after the theme's PNG one so browsers
     that can use it pick it, and as the icon for a phone's home screen.
+And, on pages with `under_construction: true` in their front matter, a notice
+under the title saying so, with when the page last changed (its last commit,
+from zensical.toml's git-revision-date-localized). Such a page takes its title
+from the nav and has no heading of its own, so the notice can follow the
+title. assets/updated.js turns the date into "3 days ago"; without
+JavaScript, the date itself shows.
 -#}
 {% extends "base.html" %}
 
@@ -36,6 +42,25 @@
 
 {% block htmltitle %}
   <title>{{ page_title() }}</title>
+{% endblock %}
+
+{% block content %}
+  {% if page.meta and page.meta.under_construction %}
+    <h1>{{ page.title }}</h1>
+    <div class="fc-construction" role="note">
+      <span class="fc-construction__icon" aria-hidden="true">{% include ".icons/lucide/construction.svg" %}</span>
+      <p>
+        <span>This page is under construction.</span>
+        {% if page.meta.git_revision_date_localized_raw_iso_datetime %}
+          <span>Last updated <span data-fc-ago>on <time datetime="{{ page.meta.git_revision_date_localized_raw_iso_datetime | replace(' ', 'T') }}Z">{{ page.meta.git_revision_date_localized_raw_date }}</time></span>.</span>
+        {% endif %}
+      </p>
+    </div>
+    <script src="{{ 'assets/updated.js' | url }}" defer></script>
+    {{ page.content }}
+  {% else %}
+    {{ super() }}
+  {% endif %}
 {% endblock %}
 
 {% block extrahead %}

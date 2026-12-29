@@ -13,6 +13,10 @@ python3 -m venv .venv
 .venv/bin/zensical build --clean --strict         # as CI builds it
 ```
 
+A page with `under_construction: true` in its front matter gets a notice under its title, saying when it last changed ("Last updated 3 days ago").
+The date is the page's last commit, so the strict build fails on a new page until it is committed (the plain build and `serve` use the build date instead).
+Such a page takes its title from `nav` in `zensical.toml`, and has no `#` heading of its own.
+
 ## House rules
 
 The site promises its visitors no cookies, anonymous visit counts with public statistics, nothing loaded from other sites but Plausible's script, and nothing stored in the browser but their choice of light or dark mode (`docs/privacy.md`).
