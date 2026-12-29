@@ -33,7 +33,7 @@ The site has not been audited independently, so I cannot say for certain that it
 Every change to the site is checked automatically before it is published.
 Every page is checked, in light and dark mode:
 
-- with the axe-core accessibility checker, applying the WCAG 2.2 level A and AA rules and its best practices, including with search and the phone menu open
+- with the axe-core accessibility checker, applying the WCAG 2.2 level A and AA rules and its best practices, including with the phone menu open
 - for fitting a narrow screen, keeping all its text with wider letter, word and line spacing, and not animating when less motion is asked for
 - with the keyboard, for showing which part of the page has focus
 

@@ -32,7 +32,7 @@ Anything that would change what the privacy policy says is a decision: update `d
 Every pull request and every push to `main` runs these, and `main` is only deployed if they pass:
 
 - **The build:** `zensical build --strict`, which fails on broken links.
-- **Accessibility and privacy:** `tests/check_site.py` loads every page of the built site in headless Chromium and checks it against WCAG 2.2 AA with axe-core, in light and dark mode, with search and the phone menu open.
+- **Accessibility and privacy:** `tests/check_site.py` loads every page of the built site in headless Chromium and checks it against WCAG 2.2 AA with axe-core, in light and dark mode, and with the phone menu open.
   It also checks reflow at 320 px, wider text spacing, reduced motion and visible keyboard focus, and that the site sets no cookies, stores nothing but the light or dark mode, and loads nothing from other sites but Plausible (whose visit counts are answered in the browser, so the checks count nothing).
 - **The workflows:** zizmor audits `.github/` for security problems, on pull requests and weekly.
 - **The live site:** weekly, `tests/check_live.py` checks that the domain resolves only to GitHub Pages, that every response comes from GitHub with no cookies or Cloudflare headers, and that HTTP, `www` and the github.io address redirect to `https://ferguscooper.uk/`.
@@ -53,11 +53,12 @@ Dependabot proposes updates to the actions and to the Python and npm dependencie
 ## Licences
 
 The code in this repository is released under the MIT licence (`LICENSE`).
-The writing in `docs/` is not covered by it.
+The writing in `docs/` is not covered by it, and nor is the photo.
 
-Third-party assets keep their own licences, beside them:
+Third-party assets keep their own licences:
 
 | Asset | Location | Licence |
 | :- | :- | :- |
+| Photo of Fergus Cooper, by [John Cairns](https://www.johncairns.co.uk/) | `docs/assets/images/fergus-cooper-*` | © John Cairns, used with permission; not for reuse. Credited in the site's footer and in each file's metadata. |
 | Noto Sans, from [Fontsource](https://fontsource.org/) 5.3.0 | `docs/assets/fonts/` | SIL Open Font License 1.1 (`OFL-NotoSans.txt`) |
 | JetBrains Mono, from [Fontsource](https://fontsource.org/) 6.0.1 | `docs/assets/fonts/` | SIL Open Font License 1.1 (`OFL-JetBrainsMono.txt`) |

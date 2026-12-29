@@ -6,14 +6,17 @@
 site_url = "https://ferguscooper.uk/"
 site_name = "Fergus Cooper"
 site_author = "Fergus Cooper"
+# For search engines, and link previews (overrides/main.html).
+site_description = "Fergus Cooper, Principal Research Software Engineer at the University of Oxford."
 
 # No repo_url: with it, the theme fetches the repository's star and fork
 # counts from api.github.com on every page. GitHub is a plain link in the
 # footer instead (extra.social, below).
 
 # The footer's links to the accessibility statement, privacy policy and
-# analytics page, which are not in the nav.
-copyright = '<a href="/accessibility/">Accessibility</a> &middot; <a href="/privacy/">Privacy policy</a> &middot; <a href="/analytics/">Analytics</a>'
+# analytics page, which are not in the nav, and the credit for the home page's
+# photo (© John Cairns, used with permission). extra.css spaces them out.
+copyright = '<a href="/accessibility/">Accessibility</a> <a href="/privacy/">Privacy policy</a> <a href="/analytics/">Analytics</a> <a href="https://www.johncairns.co.uk/" target="_blank" rel="noopener">Photo by John Cairns</a>'
 
 nav = [
   { "Home" = "index.md" },
@@ -23,7 +26,8 @@ extra_css = ["assets/extra.css"]
 
 [project.theme]
 language = "en"
-# Template overrides: overrides/main.html adds Plausible to every page.
+# Template overrides: overrides/main.html adds Plausible, page titles and link
+# previews to every page.
 custom_dir = "overrides"
 # Off: the starter's announce.dismiss (it keeps a dismissed banner in local
 # storage), and navigation.instant, navigation.instant.prefetch and
@@ -35,29 +39,39 @@ features = [
   "content.tooltips",
   "navigation.footer",
   "navigation.top",
-  "search.highlight",
 ]
 # No Google Fonts: Noto Sans and JetBrains Mono are self-hosted, see the top
 # of extra.css.
 font = false
 
 # Light, dark, or as the system is set; the choice is kept in local storage.
+# The colours are custom, taken from the home page's photo: see extra.css.
 [[project.theme.palette]]
 media = "(prefers-color-scheme)"
+primary = "custom"
+accent = "custom"
 toggle.icon = "lucide/sun-moon"
 toggle.name = "Switch to light mode"
 
 [[project.theme.palette]]
 media = "(prefers-color-scheme: light)"
 scheme = "default"
+primary = "custom"
+accent = "custom"
 toggle.icon = "lucide/sun"
 toggle.name = "Switch to dark mode"
 
 [[project.theme.palette]]
 media = "(prefers-color-scheme: dark)"
 scheme = "slate"
+primary = "custom"
+accent = "custom"
 toggle.icon = "lucide/moon"
 toggle.name = "Switch to system preference"
+
+# No search: the site is a handful of pages, all in the nav and footer.
+[project.plugins.search]
+enabled = false
 
 [project.extra]
 # No "Made with Zensical" in the footer.

@@ -9,14 +9,13 @@ event requests are answered here, so nothing is counted.
 
 Accessibility (WCAG 2.2 AA), on every page:
   - axe-core's WCAG 2.0, 2.1 and 2.2 level A and AA rules and its best
-    practices, in light and dark mode, and with search and the phone menu
-    open;
+    practices, in light and dark mode, and with the phone menu open;
   - reflow: at 320 px wide nothing scrolls sideways and no text is cut off;
   - text spacing: with wider letter, word, line and paragraph spacing, the
     same;
   - reduced motion: nothing animates when less motion is asked for;
   - the keyboard: everything that takes focus can be seen, and shows it.
-Privacy, on every page and with search used: no cookies, nothing in browser
+Privacy, on every page: no cookies, nothing in browser
 storage but the light or dark mode, and no requests to sites other than this
 one and the Plausible server.
 
@@ -24,7 +23,6 @@ Adapted from the Oxford Bumps Charts site's checks.
 Exits non-zero if anything fails, listing each problem with its page.
 """
 
-import re
 import sys
 from pathlib import Path
 from urllib.parse import urlparse
@@ -38,18 +36,11 @@ ALLOWED_HOSTS = {urlparse(ORIGIN).netloc, PLAUSIBLE}
 # The theme keeps the light or dark mode here (its key starts with the base path).
 ALLOWED_STORAGE = {"/.__palette"}
 AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]
-# Not pages: the theme's assets and the search index.
-SKIP = ("assets/", "search/")
+# Not pages: the theme's assets.
+SKIP = ("assets/",)
 # Controls that show focus on something other than themselves: the light or
 # dark mode switch is a hidden radio button whose label is ringed.
 FOCUS_ELSEWHERE = {"input.md-option"}
-# Search's results, ignored by axe's label-content-name-mismatch (WCAG 2.5.3,
-# label in name) only. Each result is named by its title (aria-labelledby),
-# with its path and a snippet of the page as its description
-# (aria-describedby); axe wants all of that visible text in the name. The
-# name holds the result's visible title, which is what speech input needs
-# ("click Privacy policy"), so this is a false positive, not a problem.
-SEARCH_RESULT = re.compile(r"#P\d+-\d+-results-\d+$")
 
 failures = []
 
@@ -102,10 +93,6 @@ def axe(page, where):
         AXE_TAGS,
     )
     for v in violations:
-        if v["id"] == "label-content-name-mismatch":
-            v["targets"] = [t for t in v["targets"] if not SEARCH_RESULT.search(t)]
-            if not v["targets"]:
-                continue
         sample = ", ".join(v["targets"][:3]) + (f" and {len(v['targets']) - 3} more" if len(v["targets"]) > 3 else "")
         fail(where, f"axe {v['id']}: {v['help']} ({sample})")
 
@@ -119,19 +106,11 @@ def privacy(page, ctx, where):
         fail(where, f"stores in the browser: {sorted(keys - ALLOWED_STORAGE)}")
 
 
-def open_search(page):
-    """Open search and type in it. Its panel is a dialog in a shadow root,
-    which axe checks too."""
-    page.click(".md-search__button")
-    page.keyboard.type("privacy")
-    page.wait_for_timeout(1000)
-
-
 SIDEWAYS = "() => document.documentElement.scrollWidth > window.innerWidth"
 
 CLIPPED = """() => [...document.querySelectorAll('body *')].filter(e => {
   if (e.clientWidth <= 1 || !e.textContent.trim() || e.getClientRects().length === 0) return false;
-  if (e.closest('.md-sidebar, .md-search, [hidden]')) return false;
+  if (e.closest('.md-sidebar, [hidden]')) return false;
   const s = getComputedStyle(e), hides = o => o === 'hidden' || o === 'clip';
   return (hides(s.overflowX) && e.scrollWidth > e.clientWidth + 1)
       || (hides(s.overflowY) && e.scrollHeight > e.clientHeight + 1);
@@ -140,7 +119,7 @@ CLIPPED = """() => [...document.querySelectorAll('body *')].filter(e => {
 SPACING = """* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }
 p { margin-bottom: 2em !important; }"""
 
-# The element with focus, looking inside shadow roots (search's panel).
+# The element with focus, looking inside shadow roots.
 FOCUSED = """() => {
   let e = document.activeElement;
   while (e && e.shadowRoot && e.shadowRoot.activeElement) e = e.shadowRoot.activeElement;
@@ -164,11 +143,6 @@ def check_pages(browser, paths):
             page.goto(ORIGIN + path, wait_until="networkidle")
             axe(page, f"{path} ({scheme})")
             privacy(page, ctx, path)
-
-        page.goto(ORIGIN + "/", wait_until="networkidle")
-        open_search(page)
-        axe(page, f"/ ({scheme}, search open)")
-        privacy(page, ctx, f"/ ({scheme}, search used)")
         ctx.close()
 
         ctx = context(browser, hosts, viewport={"width": 390, "height": 844}, color_scheme=scheme)

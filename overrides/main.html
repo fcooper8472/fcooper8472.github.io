@@ -1,9 +1,14 @@
 {#-
-  Extends the theme's base template to put Plausible Analytics in every page's
-  head, in the theme's own analytics block. The script's address comes from
-  extra.plausible.script in zensical.toml; while it is empty, nothing is added.
-  Plausible ignores visits from localhost, file: pages and automated browsers,
-  so local previews and the site checks count nothing.
+  Extends the theme's base template, adding to every page's head:
+  - Plausible Analytics, in the theme's own analytics block. The script's
+    address comes from extra.plausible.script in zensical.toml; while it is
+    empty, nothing is added. Plausible ignores visits from localhost, file:
+    pages and automated browsers, so local previews and the site checks count
+    nothing.
+  - Link previews (Open Graph), for sites that show a card for a shared link:
+    the page's title and description, and the home page's photo as a JPEG,
+    which every such site can read. The sites fetch these themselves, so
+    nothing is loaded from them into the page.
 -#}
 {% extends "base.html" %}
 
@@ -15,4 +20,37 @@
       plausible.init()
     </script>
   {% endif %}
+{% endblock %}
+
+{#- The page's title, with the site's name after it; the home page (known by
+    its address, as Zensical doesn't mark it) is the site's name alone. -#}
+{% macro page_title() -%}
+  {%- if page.title and page.canonical_url != config.site_url -%}
+    {{ page.title | striptags }} - {{ config.site_name }}
+  {%- else -%}
+    {{ config.site_name }}
+  {%- endif -%}
+{%- endmacro %}
+
+{% block htmltitle %}
+  <title>{{ page_title() }}</title>
+{% endblock %}
+
+{% block extrahead %}
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ config.site_name | e }}">
+  <meta property="og:title" content="{{ page_title() | e }}">
+  {% if page.meta and page.meta.description %}
+    <meta property="og:description" content="{{ page.meta.description | e }}">
+  {% elif config.site_description %}
+    <meta property="og:description" content="{{ config.site_description | e }}">
+  {% endif %}
+  {% if page.canonical_url %}
+    <meta property="og:url" content="{{ page.canonical_url }}">
+  {% endif %}
+  <meta property="og:image" content="{{ config.site_url }}assets/images/fergus-cooper-social.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="1200">
+  <meta property="og:image:alt" content="Fergus Cooper, smiling, in front of a bookcase">
+  <meta name="twitter:card" content="summary">
 {% endblock %}

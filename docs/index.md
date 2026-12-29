@@ -1,5 +1,20 @@
+---
+hide:
+  - navigation
+  - toc
+---
+
+<div class="fc-intro" markdown>
+<div class="fc-intro__text" markdown>
+
 # Fergus Cooper
 
-This site is new, and its pages are still being written.
+<span>Principal Research Software Engineer</span> <span>at the University of Oxford.</span>
+{ .fc-intro__role }
 
-In the meantime, you can find me on [GitHub](https://github.com/fcooper8472){ target="_blank" rel="noopener" }.
+[GitHub](https://github.com/fcooper8472){ target="_blank" rel="noopener" }
+{ .fc-intro__links }
+
+</div>
+<div class="fc-intro__photo"><img src="assets/images/fergus-cooper-360.webp" srcset="assets/images/fergus-cooper-360.webp 360w, assets/images/fergus-cooper-720.webp 720w, assets/images/fergus-cooper-1080.webp 1080w" sizes="(min-width: 45em) 360px, 280px" width="360" height="360" alt="Fergus Cooper, smiling, in front of a bookcase" fetchpriority="high"></div>
+</div>
