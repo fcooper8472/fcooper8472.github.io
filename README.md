@@ -15,15 +15,17 @@ python3 -m venv .venv
 
 ## House rules
 
-The site promises its visitors no cookies, nothing loaded from other sites, and nothing stored in the browser but their choice of light or dark mode (`docs/privacy.md`).
+The site promises its visitors no cookies, anonymous visit counts with public statistics, nothing loaded from other sites but Plausible's script, and nothing stored in the browser but their choice of light or dark mode (`docs/privacy.md`).
 So no cookie consent banner is needed, and none must ever be.
 To keep it that way:
 
-- **Nothing from other sites:** no Google Fonts (`theme.font` is false; the fonts are in `docs/assets/fonts/`), no embedded videos, maps or posts (link to them instead), and no theme features that load from a CDN (Mermaid diagrams, maths, image lightboxes).
+- **Analytics is Plausible only:** cookieless, on Oxford RSE's server, added to every page by `overrides/main.html` from `extra.plausible.script` in `zensical.toml`.
+  Its dashboard is embedded on the analytics page (`docs/analytics.md`), the one page with a frame from another site.
+- **Nothing else from other sites:** no Google Fonts (`theme.font` is false; the fonts are in `docs/assets/fonts/`), no embedded videos, maps or posts (link to them instead), and no theme features that load from a CDN (Mermaid diagrams, maths, image lightboxes).
 - **Nothing stored but the light or dark mode:** no `announce.dismiss`, no instant navigation, and no `repo_url` (with it, the theme fetches the repository's star counts from api.github.com and keeps them in session storage).
 - **Cloudflare stays DNS only:** the domain's records are not proxied, so Cloudflare can't add cookies or scripts to the pages (checked weekly, see below).
 
-Anything that would change what the privacy policy says (analytics included) is a decision: update `docs/privacy.md` and the checks with it.
+Anything that would change what the privacy policy says is a decision: update `docs/privacy.md` and the checks with it.
 
 ## Automated checks
 
@@ -31,7 +33,7 @@ Every pull request and every push to `main` runs these, and `main` is only deplo
 
 - **The build:** `zensical build --strict`, which fails on broken links.
 - **Accessibility and privacy:** `tests/check_site.py` loads every page of the built site in headless Chromium and checks it against WCAG 2.2 AA with axe-core, in light and dark mode, with search and the phone menu open.
-  It also checks reflow at 320 px, wider text spacing, reduced motion and visible keyboard focus, and that the site sets no cookies, stores nothing but the light or dark mode, and loads nothing from other sites.
+  It also checks reflow at 320 px, wider text spacing, reduced motion and visible keyboard focus, and that the site sets no cookies, stores nothing but the light or dark mode, and loads nothing from other sites but Plausible (whose visit counts are answered in the browser, so the checks count nothing).
 - **The workflows:** zizmor audits `.github/` for security problems, on pull requests and weekly.
 - **The live site:** weekly, `tests/check_live.py` checks that the domain resolves only to GitHub Pages, that every response comes from GitHub with no cookies or Cloudflare headers, and that HTTP, `www` and the github.io address redirect to `https://ferguscooper.uk/`.
   Run it locally with `python3 tests/check_live.py`.

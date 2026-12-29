@@ -14,6 +14,7 @@ For example, you should be able to:
 ## Known limitations
 
 - **Testing by hand.** I have not yet tested the site with screen readers, such as NVDA or VoiceOver, or by hand on touch screens.
+- **The statistics on the [analytics page](analytics.md)** are Plausible's dashboard, which I cannot change, and its charts may be hard to use with a screen reader.
 - **Sites I link to** are run by others; how accessible they are is up to them.
 - The site is only available in English.
 

@@ -98,3 +98,21 @@
     line-height: 1.2;
   }
 }
+
+/* The analytics page's embedded Plausible dashboard (docs/analytics.md). */
+iframe.fc-analytics {
+  width: 1px;
+  min-width: 100%;
+  height: 1600px;
+  border: 0;
+  color-scheme: light;
+}
+
+/* Keyboard focus in the dashboard shows round the frame, in the theme's
+   colour for focused links: focus inside a frame doesn't give it :focus, so
+   assets/analytics.js marks it fc-focused. */
+iframe.fc-analytics:focus-visible,
+iframe.fc-analytics.fc-focused {
+  outline: 0.15rem solid var(--md-accent-fg-color);
+  outline-offset: 0.2rem;
+}
