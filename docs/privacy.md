@@ -63,6 +63,6 @@ The pages themselves come straight from GitHub, and do not pass through Cloudfla
 Apart from Plausible's script, every page, with its fonts, styles and scripts, is served from this site.
 The analytics page is the one exception: it shows the statistics from the Plausible server, in a frame.
 
-Links to other sites, such as GitHub, take you to sites with their own privacy policies.
+Links to other sites, such as GitHub and LinkedIn, take you to sites with their own privacy policies.
 
 This policy was last updated on 29 December 2026.

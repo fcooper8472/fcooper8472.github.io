@@ -95,6 +95,11 @@ icon = "fontawesome/brands/github"
 link = "https://github.com/fcooper8472"
 name = "Fergus Cooper on GitHub"
 
+[[project.extra.social]]
+icon = "fontawesome/brands/linkedin"
+link = "https://www.linkedin.com/in/fergus-cooper-8141bb171/"
+name = "Fergus Cooper on LinkedIn"
+
 # The starter's extensions, less three: the Mermaid fence (diagrams load
 # Mermaid from unpkg.com), arithmatex (maths needs MathJax or KaTeX, from a
 # CDN unless self-hosted) and magiclink (not needed).
