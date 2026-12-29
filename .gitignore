@@ -4,3 +4,6 @@ site/
 __pycache__/
 node_modules/
 *:Zone.Identifier
+*:com.dropbox.attrs
+# Full-size original photos: only the web-sized copies in docs/assets/images/ are published.
+/*.jpg

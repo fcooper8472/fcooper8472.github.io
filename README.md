@@ -53,11 +53,12 @@ Dependabot proposes updates to the actions and to the Python and npm dependencie
 ## Licences
 
 The code in this repository is released under the MIT licence (`LICENSE`).
-The writing in `docs/` is not covered by it.
+The writing in `docs/` is not covered by it, and nor is the photo.
 
-Third-party assets keep their own licences, beside them:
+Third-party assets keep their own licences:
 
 | Asset | Location | Licence |
 | :- | :- | :- |
+| Photo of Fergus Cooper, by [John Cairns](https://www.johncairns.co.uk/) | `docs/assets/images/fergus-cooper-*` | © John Cairns, used with permission; not for reuse. Credited in the site's footer and in each file's metadata. |
 | Noto Sans, from [Fontsource](https://fontsource.org/) 5.3.0 | `docs/assets/fonts/` | SIL Open Font License 1.1 (`OFL-NotoSans.txt`) |
 | JetBrains Mono, from [Fontsource](https://fontsource.org/) 6.0.1 | `docs/assets/fonts/` | SIL Open Font License 1.1 (`OFL-JetBrainsMono.txt`) |

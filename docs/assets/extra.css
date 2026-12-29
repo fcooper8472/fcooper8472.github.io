@@ -62,20 +62,129 @@
   --md-code-font: "JetBrains Mono";
 }
 
-/* The accent colour (the current page in the navigation, and search's
-   highlighted matches) darker in light mode and lighter in dark mode than
-   the theme's indigo (#526cfe), which falls short of 4.5:1 in both (WCAG
-   1.4.3). Contrast, checked when these were chosen: light 7.7:1 on white
-   and 6.6:1 on the current page's tint; dark 8.1:1 on the page and 6.8:1
-   on the tint. */
+/* The site's colours, taken from the home page's photo (the palette's
+   primary and accent are "custom" in zensical.toml): links in the green of
+   the shirt, and hover, keyboard focus, the current page and search's
+   matches in the copper of the bookcase behind. Dark mode has paler
+   versions of both, sage and amber. Contrast (WCAG 1.4.3, 4.5:1), checked
+   when these were chosen: light, green 7.6:1 on white, copper 6.2:1 on
+   white and 5.4:1 on its own tint; dark, sage 8.6:1 or more and amber 8.2:1
+   or more on the theme's dark backgrounds, and amber 6.7:1 or more on its
+   tint. White on the green (the primary button) is 7.6:1. */
 [data-md-color-scheme="default"] {
-  --md-accent-fg-color: #3949ab;
-  --md-accent-fg-color--transparent: rgba(57, 73, 171, 0.1);
+  --md-primary-fg-color: #2f5d46;
+  --md-primary-fg-color--light: #4a7a61;
+  --md-primary-fg-color--dark: #234735;
+  --md-primary-bg-color: #fff;
+  --md-primary-bg-color--light: rgba(255, 255, 255, 0.7);
+  --md-typeset-a-color: #2f5d46;
+  --md-accent-fg-color: #8a5524;
+  --md-accent-fg-color--transparent: rgba(138, 85, 36, 0.1);
+  --md-accent-bg-color: #fff;
+  --md-accent-bg-color--light: rgba(255, 255, 255, 0.7);
 }
 
 [data-md-color-scheme="slate"] {
-  --md-accent-fg-color: #9fa8ff;
-  --md-accent-fg-color--transparent: rgba(159, 168, 255, 0.1);
+  --md-primary-fg-color: #2f5d46;
+  --md-primary-fg-color--light: #4a7a61;
+  --md-primary-fg-color--dark: #234735;
+  --md-primary-bg-color: #fff;
+  --md-primary-bg-color--light: rgba(255, 255, 255, 0.7);
+  --md-typeset-a-color: #9bc8aa;
+  --md-accent-fg-color: #e0b07a;
+  --md-accent-fg-color--transparent: rgba(224, 176, 122, 0.1);
+  --md-accent-bg-color: #1e2129;
+  --md-accent-bg-color--light: rgba(30, 33, 41, 0.7);
+}
+
+/* The home page (docs/index.md): the name, role and links, with the photo
+   beside them, the one large image on the site. On a phone the photo comes
+   first, then the text; from 45em wide the two are a pair, centred, the
+   text on the left with its last line level with the foot of the photo, and
+   set a little lower on tall screens, nearer the middle. The name comes
+   first in the page either way, so it is read first. */
+.fc-intro {
+  display: grid;
+  grid-template-areas: "photo" "text";
+  justify-items: start;
+  gap: 1.4rem;
+  margin: 0.6rem 0 2rem;
+}
+
+.fc-intro__text {
+  grid-area: text;
+}
+
+.fc-intro__photo {
+  grid-area: photo;
+  width: 14rem;
+}
+
+.fc-intro__photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.4rem;
+}
+
+@media screen and (min-width: 45em) {
+  .fc-intro {
+    grid-template-areas: "text photo";
+    grid-template-columns: fit-content(20rem) 18rem;
+    justify-content: center;
+    align-items: end;
+    gap: 3.5rem;
+    margin-top: max(2.4rem, 12vh);
+  }
+
+  .fc-intro__photo {
+    width: 18rem;
+  }
+}
+
+/* The name is the site's one large piece of type: heavy, and set a little
+   tight, as display type should be. The role beneath it is quieter. */
+.md-typeset .fc-intro h1 {
+  margin: 0 0 0.35em;
+  font-size: 2.4rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  color: var(--md-default-fg-color);
+}
+
+/* No permalink on the name: it is the page itself, and on a phone the hidden
+   link wraps onto a line of its own, opening a gap under the name. */
+.md-typeset .fc-intro h1 .headerlink {
+  display: none;
+}
+
+.md-typeset .fc-intro__role {
+  margin: 0 0 1.2em;
+  font-size: 1.05rem;
+  line-height: 1.4;
+  color: var(--md-default-fg-color--light);
+}
+
+/* The role's phrases (spans in docs/index.md, such as the job title) break
+   between each other first, and within one only when it is wider than the
+   screen, into lines of even length. */
+.md-typeset .fc-intro__role span {
+  display: inline-block;
+  text-wrap: balance;
+}
+
+.md-typeset .fc-intro__links {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+/* The footer's links (zensical.toml's copyright), spaced apart and wrapping
+   on narrow screens, with no separators between them. */
+.md-copyright__highlight {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.2rem;
 }
 
 /* On narrow screens the header title (the site name, or the page title once
