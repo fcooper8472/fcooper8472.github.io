@@ -1,0 +1,8 @@
+{
+  "name": "ferguscooper-uk",
+  "private": true,
+  "description": "axe-core, for the accessibility checks in tests/check_site.py",
+  "devDependencies": {
+    "axe-core": "4.14.1"
+  }
+}

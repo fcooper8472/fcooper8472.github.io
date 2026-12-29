@@ -1,0 +1,96 @@
+# Zensical's own config format. Started from `zensical new`, with everything
+# that would break the site's privacy promises taken out (see README.md):
+# nothing is loaded from other sites, and nothing is stored in the browser but
+# the light or dark mode.
+[project]
+site_url = "https://ferguscooper.uk/"
+site_name = "Fergus Cooper"
+site_author = "Fergus Cooper"
+
+# No repo_url: with it, the theme fetches the repository's star and fork
+# counts from api.github.com on every page. GitHub is a plain link in the
+# footer instead (extra.social, below).
+
+# The footer's links to the accessibility statement and privacy policy, which
+# are not in the nav.
+copyright = '<a href="/accessibility/">Accessibility</a> &middot; <a href="/privacy/">Privacy policy</a>'
+
+nav = [
+  { "Home" = "index.md" },
+]
+
+extra_css = ["assets/extra.css"]
+
+[project.theme]
+language = "en"
+# Off: the starter's announce.dismiss (it keeps a dismissed banner in local
+# storage), and navigation.instant, navigation.instant.prefetch and
+# navigation.tracking (instant loading keeps state in session storage, and
+# tracking rewrites the page's address as it scrolls).
+features = [
+  "content.code.copy",
+  "content.footnote.tooltips",
+  "content.tooltips",
+  "navigation.footer",
+  "navigation.top",
+  "search.highlight",
+]
+# No Google Fonts: Noto Sans and JetBrains Mono are self-hosted, see the top
+# of extra.css.
+font = false
+
+# Light, dark, or as the system is set; the choice is kept in local storage.
+[[project.theme.palette]]
+media = "(prefers-color-scheme)"
+toggle.icon = "lucide/sun-moon"
+toggle.name = "Switch to light mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to system preference"
+
+[project.extra]
+# No "Made with Zensical" in the footer.
+generator = false
+
+[[project.extra.social]]
+icon = "fontawesome/brands/github"
+link = "https://github.com/fcooper8472"
+name = "Fergus Cooper on GitHub"
+
+# The starter's extensions, less three: the Mermaid fence (diagrams load
+# Mermaid from unpkg.com), arithmatex (maths needs MathJax or KaTeX, from a
+# CDN unless self-hosted) and magiclink (not needed).
+[project.markdown_extensions]
+abbr = {}
+admonition = {}
+attr_list = {}
+def_list = {}
+footnotes = {}
+md_in_html = {}
+toc.permalink = true
+pymdownx.betterem = {}
+pymdownx.caret = {}
+pymdownx.details = {}
+pymdownx.emoji.emoji_generator = "zensical.extensions.emoji.to_svg"
+pymdownx.emoji.emoji_index = "zensical.extensions.emoji.twemoji"
+pymdownx.highlight.anchor_linenums = true
+pymdownx.highlight.line_spans = "__span"
+pymdownx.highlight.pygments_lang_class = true
+pymdownx.inlinehilite = {}
+pymdownx.keys = {}
+pymdownx.mark = {}
+pymdownx.smartsymbols = {}
+pymdownx.superfences = {}
+pymdownx.tabbed.alternate_style = true
+pymdownx.tabbed.combine_header_slug = true
+pymdownx.tasklist.custom_checkbox = true
+pymdownx.tilde = {}
