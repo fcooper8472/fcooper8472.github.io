@@ -1,7 +1,7 @@
 # Zensical's own config format. Started from `zensical new`, with everything
 # that would break the site's privacy promises taken out (see README.md):
-# nothing is loaded from other sites, and nothing is stored in the browser but
-# the light or dark mode.
+# nothing is loaded from other sites but Plausible's script, and nothing is
+# stored in the browser but the light or dark mode.
 [project]
 site_url = "https://ferguscooper.uk/"
 site_name = "Fergus Cooper"
@@ -11,9 +11,9 @@ site_author = "Fergus Cooper"
 # counts from api.github.com on every page. GitHub is a plain link in the
 # footer instead (extra.social, below).
 
-# The footer's links to the accessibility statement and privacy policy, which
-# are not in the nav.
-copyright = '<a href="/accessibility/">Accessibility</a> &middot; <a href="/privacy/">Privacy policy</a>'
+# The footer's links to the accessibility statement, privacy policy and
+# analytics page, which are not in the nav.
+copyright = '<a href="/accessibility/">Accessibility</a> &middot; <a href="/privacy/">Privacy policy</a> &middot; <a href="/analytics/">Analytics</a>'
 
 nav = [
   { "Home" = "index.md" },
@@ -23,6 +23,8 @@ extra_css = ["assets/extra.css"]
 
 [project.theme]
 language = "en"
+# Template overrides: overrides/main.html adds Plausible to every page.
+custom_dir = "overrides"
 # Off: the starter's announce.dismiss (it keeps a dismissed banner in local
 # storage), and navigation.instant, navigation.instant.prefetch and
 # navigation.tracking (instant loading keeps state in session storage, and
@@ -60,6 +62,14 @@ toggle.name = "Switch to system preference"
 [project.extra]
 # No "Made with Zensical" in the footer.
 generator = false
+
+# Plausible Analytics on Oxford Research Software Engineering's server: script
+# is the site's own script, which overrides/main.html puts in every page. Its
+# settings (counting file downloads and links to other sites) are made on the
+# server. The analytics page embeds the dashboard's shared link, written in
+# docs/analytics.md.
+[project.extra.plausible]
+script = "https://plausible-oxrse.fly.dev/js/pa-AW0PQdJKJxNy6xC2P3xAk.js"
 
 [[project.extra.social]]
 icon = "fontawesome/brands/github"

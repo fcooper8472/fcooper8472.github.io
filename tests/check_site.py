@@ -4,7 +4,8 @@
     python tests/check_site.py site node_modules/axe-core/axe.min.js
 
 The site is served from the build directory as https://ferguscooper.uk inside
-headless Chromium: nothing is uploaded and no server is started.
+headless Chromium: nothing is uploaded, no server is started, and Plausible's
+event requests are answered here, so nothing is counted.
 
 Accessibility (WCAG 2.2 AA), on every page:
   - axe-core's WCAG 2.0, 2.1 and 2.2 level A and AA rules and its best
@@ -16,7 +17,8 @@ Accessibility (WCAG 2.2 AA), on every page:
   - reduced motion: nothing animates when less motion is asked for;
   - the keyboard: everything that takes focus can be seen, and shows it.
 Privacy, on every page and with search used: no cookies, nothing in browser
-storage but the light or dark mode, and no requests to other sites.
+storage but the light or dark mode, and no requests to sites other than this
+one and the Plausible server.
 
 Adapted from the Oxford Bumps Charts site's checks.
 Exits non-zero if anything fails, listing each problem with its page.
@@ -31,7 +33,8 @@ from playwright.sync_api import sync_playwright
 
 SITE, AXE = Path(sys.argv[1]), Path(sys.argv[2])
 ORIGIN = "https://ferguscooper.uk"
-ALLOWED_HOSTS = {urlparse(ORIGIN).netloc}
+PLAUSIBLE = "plausible-oxrse.fly.dev"
+ALLOWED_HOSTS = {urlparse(ORIGIN).netloc, PLAUSIBLE}
 # The theme keeps the light or dark mode here (its key starts with the base path).
 ALLOWED_STORAGE = {"/.__palette"}
 AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]
@@ -80,6 +83,7 @@ def serve(route):
 def context(browser, hosts, **kwargs):
     ctx = browser.new_context(**kwargs)
     ctx.route(f"{ORIGIN}/**", serve)
+    ctx.route(f"https://{PLAUSIBLE}/api/event", lambda route: route.fulfill(status=202, body="ok"))
     ctx.on("request", lambda request: hosts.add(urlparse(request.url).netloc))
     return ctx
 
