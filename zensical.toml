@@ -43,6 +43,11 @@ features = [
 # No Google Fonts: Noto Sans and JetBrains Mono are self-hosted, see the top
 # of extra.css.
 font = false
+# The "fc" monogram, in the header and as the tab icon. favicon is the PNG for
+# browsers that can't use an SVG icon; overrides/main.html adds the SVG after
+# it, and the Apple touch icon.
+logo = "assets/images/monogram.svg"
+favicon = "assets/images/monogram-32.png"
 
 # Light, dark, or as the system is set; the choice is kept in local storage.
 # The colours are custom, taken from the home page's photo: see extra.css.

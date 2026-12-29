@@ -50,10 +50,14 @@ npm ci --ignore-scripts                           # axe-core
 
 Dependabot proposes updates to the actions and to the Python and npm dependencies weekly, after a 14-day cooldown.
 
+## Logo and icons
+
+The "fc" monogram in the header, and the site's tab and home-screen icons, are made by `tools/monogram/monogram.py` from Noto Sans: see `tools/monogram/README.md`.
+
 ## Licences
 
 The code in this repository is released under the MIT licence (`LICENSE`).
-The writing in `docs/` is not covered by it, and nor is the photo.
+The writing in `docs/` is not covered by it, and nor are the photo and the monogram.
 
 Third-party assets keep their own licences:
 
