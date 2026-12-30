@@ -1,0 +1,39 @@
+name: Check links to other sites
+
+# Every address on another site that the live site links to or loads must
+# still work (see tests/check_links.py); sites that refuse automated requests
+# are listed, not failed. Weekly, and on pull requests that change the check
+# itself. Links within the site are checked on every build instead.
+on:
+  schedule:
+    - cron: '45 3 * * 1' # Every Monday at 03:45 UTC
+  pull_request:
+    paths:
+      - 'tests/check_links.py'
+      - 'tests/link_exceptions.toml'
+      - '.github/workflows/link-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  links:
+    name: Links to other sites
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Standard library only, so the runner's own Python will do.
+      - name: Check links to other sites
+        run: python3 tests/check_links.py --external
