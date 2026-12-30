@@ -200,6 +200,32 @@
   gap: 0.3rem 1.2rem;
 }
 
+/* The credits page's photo credit (docs/credits.md): a small copy of the
+   photo beside its credit, stacked on narrow screens. */
+.md-typeset .fc-credit-photo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem 1.2rem;
+}
+
+.fc-credit-photo__img {
+  flex: none;
+  width: 6rem;
+}
+
+.md-typeset .fc-credit-photo__img img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.4rem;
+}
+
+.md-typeset .fc-credit-photo p {
+  flex: 1 1 16rem;
+  margin: 0;
+}
+
 /* The "under construction" notice under a page's title (overrides/main.html):
    a tint of the accent colour, with the icon in the accent itself. */
 .md-typeset .fc-construction {
