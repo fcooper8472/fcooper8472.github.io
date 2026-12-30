@@ -18,5 +18,6 @@ hide:
 { .fc-intro__links }
 
 </div>
+<script src="assets/flow.js" defer></script>
 <div class="fc-intro__photo"><img src="assets/images/fergus-cooper-360.webp" srcset="assets/images/fergus-cooper-360.webp 360w, assets/images/fergus-cooper-720.webp 720w, assets/images/fergus-cooper-1080.webp 1080w" sizes="(min-width: 45em) 360px, 280px" width="360" height="360" alt="Fergus Cooper, smiling, in front of a bookcase" fetchpriority="high"></div>
 </div>

@@ -200,6 +200,36 @@
   gap: 0.3rem 1.2rem;
 }
 
+/* The home page's backdrop (docs/assets/flow.js): a canvas filling the main
+   area behind the hero, faint, and fading out towards its edges. */
+.md-main:has(> .fc-flow) {
+  position: relative;
+  isolation: isolate;
+}
+
+.fc-flow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.32;
+  mask-image: radial-gradient(ellipse 75% 80% at 50% 50%, #000 50%, transparent 100%);
+}
+
+/* The text and the photo sit on the page's own colour, its edge feathered
+   into the lines, which pass beneath them. */
+.md-main:has(> .fc-flow) .fc-intro__text,
+.md-main:has(> .fc-flow) .fc-intro__photo img {
+  background: var(--md-default-bg-color);
+  box-shadow: 0 0 1.2rem 1rem var(--md-default-bg-color);
+}
+
+.md-main:has(> .fc-flow) .fc-intro__text {
+  border-radius: 1rem;
+}
+
 /* The credits page's photo credit (docs/credits.md): a small copy of the
    photo beside its credit, stacked on narrow screens. */
 .md-typeset .fc-credit-photo {
