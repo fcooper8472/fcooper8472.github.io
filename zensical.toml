@@ -13,10 +13,11 @@ site_description = "Fergus Cooper, Principal Research Software Engineer at the U
 # counts from api.github.com on every page. GitHub is a plain link in the
 # footer instead (extra.social, below).
 
-# The footer's links to the accessibility statement, privacy policy and
-# analytics page, which are not in the nav, and the credit for the home page's
-# photo (© John Cairns, used with permission). extra.css spaces them out.
-copyright = '<a href="/accessibility/">Accessibility</a> <a href="/privacy/">Privacy policy</a> <a href="/analytics/">Analytics</a> <a href="https://www.johncairns.co.uk/" target="_blank" rel="noopener">Photo by John Cairns</a>'
+# The footer's links to the accessibility statement, privacy policy,
+# analytics page and credits (which hold the home page photo's credit, © John
+# Cairns, used with permission), none of which are in the nav. extra.css
+# spaces them out.
+copyright = '<a href="/accessibility/">Accessibility</a> <a href="/privacy/">Privacy policy</a> <a href="/analytics/">Analytics</a> <a href="/credits/">Credits</a>'
 
 nav = [
   { "Home" = "index.md" },

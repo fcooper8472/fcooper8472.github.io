@@ -63,10 +63,11 @@ The "fc" monogram in the header, and the site's tab and home-screen icons, are m
 The code in this repository is released under the MIT licence (`LICENSE`).
 The writing in `docs/` is not covered by it, and nor are the photo and the monogram.
 
-Third-party assets keep their own licences:
+Third-party assets keep their own licences, and are credited on the site's credits page (`docs/credits.md`), along with the theme's icons (Font Awesome Free, CC BY 4.0; Lucide, ISC).
+Anything new from others goes on both.
 
 | Asset | Location | Licence |
 | :- | :- | :- |
-| Photo of Fergus Cooper, by [John Cairns](https://www.johncairns.co.uk/) | `docs/assets/images/fergus-cooper-*` | © John Cairns, used with permission; not for reuse. Credited in the site's footer and in each file's metadata. |
+| Photo of Fergus Cooper, by [John Cairns](https://www.johncairns.co.uk/) | `docs/assets/images/fergus-cooper-*` | © John Cairns, used with permission; not for reuse. Credited on the credits page (`docs/credits.md`, linked from every page's footer) and in each file's metadata. |
 | Noto Sans, from [Fontsource](https://fontsource.org/) 5.3.0 | `docs/assets/fonts/` | SIL Open Font License 1.1 (`OFL-NotoSans.txt`) |
 | JetBrains Mono, from [Fontsource](https://fontsource.org/) 6.0.1 | `docs/assets/fonts/` | SIL Open Font License 1.1 (`OFL-JetBrainsMono.txt`) |
