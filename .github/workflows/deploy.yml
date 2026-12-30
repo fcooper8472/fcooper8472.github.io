@@ -54,6 +54,11 @@ jobs:
       - name: Build site
         run: zensical build --clean --strict
 
+      # Every link, resource and #anchor within the built site leads somewhere
+      # (see tests/check_links.py; links to other sites are checked weekly).
+      - name: Check links within the site
+        run: python tests/check_links.py site
+
       - name: Install Chromium (for the site checks)
         run: playwright install --with-deps chromium
 

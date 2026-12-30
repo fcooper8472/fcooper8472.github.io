@@ -35,12 +35,17 @@ Anything that would change what the privacy policy says is a decision: update `d
 
 Every pull request and every push to `main` runs these, and `main` is only deployed if they pass:
 
-- **The build:** `zensical build --strict`, which fails on broken links.
+- **The build:** `zensical build --strict`, which fails on broken links between pages.
+- **Links within the site:** `tests/check_links.py site` checks that every link and resource on every built page (including the footer, images, icons, scripts and link previews) leads to a file in the build, and every `#anchor` to an element on its page.
 - **Accessibility and privacy:** `tests/check_site.py` loads every page of the built site in headless Chromium and checks it against WCAG 2.2 AA with axe-core, in light and dark mode, and with the phone menu open.
   It also checks reflow at 320 px, wider text spacing, reduced motion and visible keyboard focus, and that the site sets no cookies, stores nothing but the light or dark mode, and loads nothing from other sites but Plausible (whose visit counts are answered in the browser, so the checks count nothing).
 - **The workflows:** zizmor audits `.github/` for security problems, on pull requests and weekly.
 - **The live site:** weekly, `tests/check_live.py` checks that the domain resolves only to GitHub Pages, that every response comes from GitHub with no cookies or Cloudflare headers, and that HTTP, `www` and the github.io address redirect to `https://ferguscooper.uk/`.
   Run it locally with `python3 tests/check_live.py`.
+- **Links to other sites:** weekly, `tests/check_links.py --external` reads the live site's pages from its sitemap and requests every address on another site that they link to or load, one at a time.
+  It fails only on broken links (404, 410, other error statuses, missing domains, failed secure connections).
+  Sites that refuse automated requests (a Cloudflare challenge, LinkedIn's status 999, too many requests, a timeout, or a host listed in `tests/link_exceptions.toml`) are listed as not checked, and permanent redirects as worth updating, in the run's summary and as annotations (errors, warnings and notices); the check never tries to get past a block.
+  Run it locally with `python3 tests/check_links.py --external`.
 
 To run the site checks locally:
 
@@ -49,6 +54,7 @@ To run the site checks locally:
 .venv/bin/playwright install chromium             # once
 npm ci --ignore-scripts                           # axe-core
 .venv/bin/zensical build --clean --strict
+.venv/bin/python tests/check_links.py site
 .venv/bin/python tests/check_site.py site node_modules/axe-core/axe.min.js
 ```
 

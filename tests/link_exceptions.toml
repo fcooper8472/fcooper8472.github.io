@@ -1,0 +1,6 @@
+# Sites that refuse automated requests with an ordinary error status, so the
+# weekly link check (tests/check_links.py --external) lists their links as
+# "not checked" rather than broken. One table per host, exactly as in the
+# link's address, with the reason. Add a host only after checking by hand, in
+# a browser, that its links work; Cloudflare challenges and LinkedIn's status
+# 999 are recognised without an entry here.
