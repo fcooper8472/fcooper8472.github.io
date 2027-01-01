@@ -25,6 +25,9 @@
   const MAX_STEPS = 1500; // most steps each way from a seed
   const MIN_STEPS = 12; // shorter lines are dropped
   const SPREAD = 0.55; // strength of the sources and sinks against the swirl
+  const GRID = 6; // spacing of the points the flow is worked out at, CSS px
+  const PAD = 2; // grid points beyond each edge, for steps that look past it
+  const SLICE = 8; // ms of work at a time while finding the lines
 
   let width = 0;
   let height = 0;
@@ -50,87 +53,171 @@
   }
 
   // Find the lines for the current size: true when done, false when a newer
-  // build took over.
+  // build took over. The work comes in slices of a few milliseconds, each a
+  // task of its own, so the page never stops responding while it's done.
   async function build() {
+    const mine = ++generation;
+    let slice = 0;
+    const due = () => performance.now() - slice > SLICE;
+    const pause = async () => {
+      await new Promise((resolve) => setTimeout(resolve));
+      slice = performance.now();
+      return mine === generation;
+    };
+    if (!(await pause())) return false;
+
     const swirl = waves(1);
     const spread = waves(SPREAD);
     const sep = Math.min(20, Math.max(13, width / 80)); // space between lines
     const near = sep * 0.55; // how close a line may come to another
 
-    // The flow's direction at a point (unit length), or null where it's
-    // still: the curl of the swirl plus the gradient of the spread, exactly,
-    // from the waves' derivatives.
+    // The flow (u, v) at the points of a fine grid: the curl of the swirl
+    // plus the gradient of the spread, exactly, from the waves' derivatives.
+    // Each wave's cosine splits into a part along x and a part along y,
+    // cos(a + b) = cos a cos b - sin a sin b, so the cosines are needed only
+    // once per column and once per row.
+    const gw = Math.ceil(width / GRID) + 2 * PAD;
+    const gh = Math.ceil(height / GRID) + 2 * PAD;
+    const fu = new Float32Array(gw * gh);
+    const fv = new Float32Array(gw * gh);
+    const cx = new Float64Array(gw);
+    const sx = new Float64Array(gw);
+    const cy = new Float64Array(gh);
+    const sy = new Float64Array(gh);
+    for (const [list, curl] of [[swirl, true], [spread, false]]) {
+      for (const w of list) {
+        for (let i = 0; i < gw; i++) {
+          cx[i] = Math.cos(w.kx * (i - PAD) * GRID);
+          sx[i] = Math.sin(w.kx * (i - PAD) * GRID);
+        }
+        for (let j = 0; j < gh; j++) {
+          cy[j] = w.amplitude * Math.cos(w.ky * (j - PAD) * GRID + w.phase);
+          sy[j] = w.amplitude * Math.sin(w.ky * (j - PAD) * GRID + w.phase);
+        }
+        // The swirl turns the wave's slope a quarter turn; the spread
+        // follows it.
+        const au = curl ? w.ky : w.kx;
+        const av = curl ? -w.kx : w.ky;
+        for (let j = 0; j < gh; j++) {
+          const row = j * gw;
+          for (let i = 0; i < gw; i++) {
+            const c = cx[i] * cy[j] - sx[i] * sy[j];
+            fu[row + i] += c * au;
+            fv[row + i] += c * av;
+          }
+        }
+        if (due() && !(await pause())) return false;
+      }
+    }
+
+    // The flow's direction at a point, unit length, into du and dv,
+    // interpolated between the grid's points; false where it's still.
+    let du = 0;
+    let dv = 0;
     const direction = (x, y) => {
-      let u = 0;
-      let v = 0;
-      for (const w of swirl) {
-        const c = w.amplitude * Math.cos(w.kx * x + w.ky * y + w.phase);
-        u += c * w.ky;
-        v -= c * w.kx;
-      }
-      for (const w of spread) {
-        const c = w.amplitude * Math.cos(w.kx * x + w.ky * y + w.phase);
-        u += c * w.kx;
-        v += c * w.ky;
-      }
-      const speed = Math.hypot(u, v);
-      return speed < 1e-9 ? null : [u / speed, v / speed];
+      const gx = Math.min(gw - 1.001, Math.max(0, x / GRID + PAD));
+      const gy = Math.min(gh - 1.001, Math.max(0, y / GRID + PAD));
+      const i = gx | 0;
+      const j = gy | 0;
+      const tx = gx - i;
+      const ty = gy - j;
+      const k = j * gw + i;
+      const u = (fu[k] * (1 - tx) + fu[k + 1] * tx) * (1 - ty) + (fu[k + gw] * (1 - tx) + fu[k + gw + 1] * tx) * ty;
+      const v = (fv[k] * (1 - tx) + fv[k + 1] * tx) * (1 - ty) + (fv[k + gw] * (1 - tx) + fv[k + gw + 1] * tx) * ty;
+      const speed = Math.sqrt(u * u + v * v);
+      if (speed < 1e-9) return false;
+      du = u / speed;
+      dv = v / speed;
+      return true;
     };
 
     // Points already placed, in cells one line-spacing wide, to keep lines
-    // apart: from each other, and from their own earlier turns.
+    // apart: from each other (placed, as x, y pairs), and from their own
+    // earlier turns (own, as x, y, step triples, for the line being traced;
+    // a cell whose stamp isn't the current trace's counts as empty).
     const columns = Math.ceil(width / sep) + 1;
+    const rows = Math.ceil(height / sep) + 1;
     const cell = (x, y) => Math.floor(y / sep) * columns + Math.floor(x / sep);
-    const add = (grid, x, y, n) => {
+    const placed = Array.from({ length: columns * rows }, () => []);
+    const own = Array.from({ length: columns * rows }, () => []);
+    const stamp = new Int32Array(columns * rows);
+    let current = 0;
+    const addOwn = (x, y, n) => {
       const key = cell(x, y);
-      if (!grid.has(key)) grid.set(key, []);
-      grid.get(key).push([x, y, n]);
+      if (stamp[key] !== current) {
+        stamp[key] = current;
+        own[key].length = 0;
+      }
+      own[key].push(x, y, n);
     };
-    const clear = (grid, x, y, gap, n = Infinity, lag = 0) => {
-      const cx = Math.floor(x / sep);
-      const cy = Math.floor(y / sep);
-      for (let i = cx - 1; i <= cx + 1; i++) {
-        for (let j = cy - 1; j <= cy + 1; j++) {
-          for (const [px, py, m] of grid.get(j * columns + i) || []) {
-            if (n - m > lag && (px - x) ** 2 + (py - y) ** 2 < gap * gap) return false;
+    const clearOfPlaced = (x, y, gap) => {
+      const ci = Math.floor(x / sep);
+      const cj = Math.floor(y / sep);
+      for (let j = Math.max(0, cj - 1); j <= Math.min(rows - 1, cj + 1); j++) {
+        for (let i = Math.max(0, ci - 1); i <= Math.min(columns - 1, ci + 1); i++) {
+          const points = placed[j * columns + i];
+          for (let p = 0; p < points.length; p += 2) {
+            const dx = points[p] - x;
+            const dy = points[p + 1] - y;
+            if (dx * dx + dy * dy < gap * gap) return false;
           }
         }
       }
       return true;
     };
-    const placed = new Map();
+    // Whether a point is clear of the line's own points from more than
+    // `lag` steps before step n.
+    const clearOfOwn = (x, y, n, lag) => {
+      const ci = Math.floor(x / sep);
+      const cj = Math.floor(y / sep);
+      for (let j = Math.max(0, cj - 1); j <= Math.min(rows - 1, cj + 1); j++) {
+        for (let i = Math.max(0, ci - 1); i <= Math.min(columns - 1, ci + 1); i++) {
+          const key = j * columns + i;
+          if (stamp[key] !== current) continue;
+          const points = own[key];
+          for (let p = 0; p < points.length; p += 3) {
+            const dx = points[p] - x;
+            const dy = points[p + 1] - y;
+            if (n - points[p + 2] > lag && dx * dx + dy * dy < near * near) return false;
+          }
+        }
+      }
+      return true;
+    };
 
     // Follow the flow from a seed one way (sign 1 or -1), by fourth-order
     // Runge-Kutta, until the line leaves the canvas, meets another line,
     // stalls, comes back round to its seed, or (spiralling into a point)
     // comes too close to its own earlier turns. `other` is the line's other
     // half, already traced from the same seed the other way.
+    const lag = Math.ceil((near * 4) / STEP); // steps before a point counts as an earlier turn
     const trace = (x0, y0, sign, other = []) => {
       const points = [];
-      const own = new Map();
-      const lag = Math.ceil((near * 4) / STEP); // steps before a point counts as an earlier turn
-      for (let i = 0; i < other.length; i += 2) add(own, other[i], other[i + 1], -(i / 2 + 1));
+      current++;
+      for (let i = 0; i < other.length; i += 2) addOwn(other[i], other[i + 1], -(i / 2 + 1));
       const h = sign * STEP;
       let x = x0;
       let y = y0;
       for (let n = 0; n < MAX_STEPS; n++) {
-        const k1 = direction(x, y);
-        if (!k1) break;
-        const k2 = direction(x + (h * k1[0]) / 2, y + (h * k1[1]) / 2);
-        if (!k2) break;
-        const k3 = direction(x + (h * k2[0]) / 2, y + (h * k2[1]) / 2);
-        if (!k3) break;
-        const k4 = direction(x + h * k3[0], y + h * k3[1]);
-        if (!k4) break;
-        x += (h * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0])) / 6;
-        y += (h * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1])) / 6;
-        if (x < 0 || y < 0 || x > width || y > height || !clear(placed, x, y, near)) break;
+        if (!direction(x, y)) break;
+        const u1 = du;
+        const v1 = dv;
+        if (!direction(x + (h * u1) / 2, y + (h * v1) / 2)) break;
+        const u2 = du;
+        const v2 = dv;
+        if (!direction(x + (h * u2) / 2, y + (h * v2) / 2)) break;
+        const u3 = du;
+        const v3 = dv;
+        if (!direction(x + h * u3, y + h * v3)) break;
+        x += (h * (u1 + 2 * u2 + 2 * u3 + du)) / 6;
+        y += (h * (v1 + 2 * v2 + 2 * v3 + dv)) / 6;
+        if (x < 0 || y < 0 || x > width || y > height || !clearOfPlaced(x, y, near)) break;
         if (n > 20 && (x - x0) ** 2 + (y - y0) ** 2 < (STEP * 2) ** 2) {
           points.closed = true;
           break;
         }
-        if (!clear(own, x, y, near, n, lag)) break;
-        add(own, x, y, n);
+        if (!clearOfOwn(x, y, n, lag)) break;
+        addOwn(x, y, n);
         points.push(x, y);
       }
       return points;
@@ -149,19 +236,10 @@
       [seeds[i], seeds[j]] = [seeds[j], seeds[i]];
     }
 
-    // The work comes in slices of a few milliseconds, so the page never stops
-    // responding while it's done. A newer build (after a resize) stops this
-    // one.
-    const mine = ++generation;
     const found = [];
-    let slice = performance.now();
     for (const [x, y] of seeds) {
-      if (performance.now() - slice > 8) {
-        await new Promise((resolve) => setTimeout(resolve));
-        if (mine !== generation) return false;
-        slice = performance.now();
-      }
-      if (!clear(placed, x, y, sep)) continue;
+      if (due() && !(await pause())) return false;
+      if (!clearOfPlaced(x, y, sep)) continue;
       const forward = trace(x, y, 1);
       const backward = forward.closed ? [] : trace(x, y, -1, forward);
       if ((forward.length + backward.length) / 2 < MIN_STEPS) continue;
@@ -174,7 +252,7 @@
       }
       points.set([x, y], backward.length);
       points.set(forward, backward.length + 2);
-      for (let i = 0; i < points.length; i += 2) add(placed, points[i], points[i + 1], 0);
+      for (let i = 0; i < points.length; i += 2) placed[cell(points[i], points[i + 1])].push(points[i], points[i + 1]);
       const seed = backward.length / 2;
       found.push({
         points,
@@ -186,7 +264,6 @@
         to: seed,
       });
     }
-    if (mine !== generation) return false;
     lines = found;
     return true;
   }
@@ -240,9 +317,15 @@
     grow(1, colours());
   }
 
+  // Canvas pixels per CSS pixel: the screen's, up to 2. Sharper makes no
+  // visible difference to lines this faint, and would give a 3x phone more
+  // than twice the pixels to draw and keep.
+  function ratio() {
+    return Math.min(2, window.devicePixelRatio || 1);
+  }
+
   function clearCanvas() {
-    const ratio = window.devicePixelRatio || 1;
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.setTransform(ratio(), 0, 0, ratio(), 0, 0);
     ctx.clearRect(0, 0, width, height);
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
@@ -257,9 +340,8 @@
 
   // Size the canvas to match (which also clears it).
   function resize() {
-    const ratio = window.devicePixelRatio || 1;
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
+    canvas.width = Math.round(width * ratio());
+    canvas.height = Math.round(height * ratio());
   }
 
   function animate() {
