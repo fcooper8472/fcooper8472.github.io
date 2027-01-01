@@ -215,7 +215,19 @@
   height: 100%;
   pointer-events: none;
   opacity: 0.32;
-  mask-image: radial-gradient(ellipse 75% 80% at 50% 50%, #000 50%, transparent 100%);
+}
+
+/* The fade: the page's colour laid over the canvas, clear in the middle.
+   On a plain background this looks the same as masking the canvas, but it
+   is painted once, where a mask would be worked out afresh in every frame
+   of the growth. */
+.md-main:has(> .fc-flow)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse 75% 80% at 50% 50%, transparent 50%, var(--md-default-bg-color) 100%);
 }
 
 /* The text and the photo sit on the page's own colour, its edge feathered
