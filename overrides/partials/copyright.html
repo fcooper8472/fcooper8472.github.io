@@ -1,0 +1,20 @@
+{#-
+  The footer's links (zensical.toml's copyright), as the theme has them, and
+  on the home page (known by its address, as Zensical doesn't mark it) a line
+  under them saying when the site last changed: the last commit to anything
+  in docs/, from zensical.toml's git-revision-date-localized. As with the
+  "under construction" notice (overrides/main.html), assets/updated.js turns
+  the date into "today" or "3 days ago"; without JavaScript, the date itself
+  shows.
+-#}
+<div class="md-copyright">
+  {% if config.copyright %}
+    <div class="md-copyright__highlight">
+      {{ config.copyright }}
+    </div>
+  {% endif %}
+  {% if page and page.canonical_url == config.site_url and page.meta and page.meta.git_site_revision_date_localized_raw_iso_datetime %}
+    <p class="fc-site-updated">Site updated <span data-fc-ago>on <time datetime="{{ page.meta.git_site_revision_date_localized_raw_iso_datetime | replace(' ', 'T') }}Z">{{ page.meta.git_site_revision_date_localized_raw_date }}</time></span></p>
+    <script src="{{ 'assets/updated.js' | url }}" defer></script>
+  {% endif %}
+</div>

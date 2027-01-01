@@ -200,6 +200,13 @@
   gap: 0.3rem 1.2rem;
 }
 
+/* The home page's "Site updated" line (overrides/partials/copyright.html),
+   under the footer's links, quieter than them. */
+.fc-site-updated {
+  margin: 0.4rem 0 0;
+  color: var(--md-footer-fg-color--light);
+}
+
 /* The home page's backdrop (docs/assets/flow.js): a canvas filling the main
    area behind the hero, faint, and fading out towards its edges. */
 .md-main:has(> .fc-flow) {
