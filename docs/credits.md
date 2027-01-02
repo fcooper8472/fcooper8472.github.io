@@ -18,7 +18,7 @@ The "fc" monogram is drawn from Noto Sans's letters.
 
 ## Icons
 
-- The GitHub and LinkedIn icons are from [Font Awesome Free](https://fontawesome.com/){ target="_blank" rel="noopener" }, under the [Creative Commons Attribution 4.0 licence](https://fontawesome.com/license/free){ target="_blank" rel="noopener" }.
+- The GitHub, LinkedIn and PDF icons are from [Font Awesome Free](https://fontawesome.com/){ target="_blank" rel="noopener" }, under the [Creative Commons Attribution 4.0 licence](https://fontawesome.com/license/free){ target="_blank" rel="noopener" }.
 - The other icons are from [Lucide](https://lucide.dev/){ target="_blank" rel="noopener" }, under the [ISC licence](https://lucide.dev/license){ target="_blank" rel="noopener" }.
 
 ## The site

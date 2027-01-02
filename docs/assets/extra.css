@@ -516,6 +516,130 @@
   }
 }
 
+/* The publications page's cards (docs/publications.md), framed like the
+   CV's: the title, with the year where a role's dates sit; the authors,
+   with me at full strength; the venue, its name italic; then the links.
+   A PDF hosted here carries its licence or copyright notice beside it,
+   which is also what SIAM's terms for posting ask for. */
+.md-typeset .fc-pub {
+  container-type: inline-size;
+  margin: 0 0 1.1rem;
+  padding: 1rem 1.2rem 1.05rem;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 0.6rem;
+}
+
+@media screen and (max-width: 30em) {
+  .md-typeset .fc-pub {
+    padding: 0.85rem 0.9rem 0.9rem;
+  }
+}
+
+/* A card with a thumbnail (a detail of a key figure, or a logo) sets it in
+   a column of its own, beside the text from the title down. */
+.md-typeset .fc-pub:has(> .fc-pub__thumb) {
+  --thumb: 3.6rem;
+  display: grid;
+  grid-template-columns: var(--thumb) minmax(0, 1fr);
+  column-gap: 1rem;
+  align-items: start;
+}
+
+.md-typeset .fc-pub:has(> .fc-pub__thumb) > :not(.fc-pub__thumb) {
+  grid-column: 2;
+}
+
+.md-typeset .fc-pub .fc-pub__thumb {
+  grid-row: 1 / span 4;
+  width: var(--thumb);
+  height: var(--thumb);
+  margin: 0.15rem 0 0;
+  object-fit: contain;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 0.3rem;
+  background: #fff;
+}
+
+@media screen and (max-width: 30em) {
+  .md-typeset .fc-pub:has(> .fc-pub__thumb) {
+    --thumb: 2.8rem;
+    column-gap: 0.8rem;
+  }
+}
+
+.md-typeset .fc-pub h3 {
+  margin: 0;
+  font-size: 1.05em;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--md-default-fg-color);
+}
+
+.md-typeset .fc-pub p {
+  margin: 0.3em 0 0;
+  line-height: 1.45;
+}
+
+.md-typeset .fc-pub .fc-pub__year {
+  margin: 0.15em 0 0;
+  font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
+  color: var(--md-default-fg-color--light);
+}
+
+.md-typeset .fc-pub__authors {
+  color: var(--md-default-fg-color--light);
+}
+
+.md-typeset .fc-pub__authors strong {
+  font-weight: 600;
+  color: var(--md-default-fg-color);
+}
+
+.md-typeset .fc-pub__venue cite {
+  font-style: italic;
+}
+
+.md-typeset .fc-pub .fc-pub__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2em 1.4em;
+  margin-top: 0.55em;
+  font-size: 0.9em;
+}
+
+/* A PDF link leads with Font Awesome's file-pdf icon (regular), masked so it
+   takes the link's colour; an inline block, so the underline skips it. */
+.md-typeset .fc-pub a[href$=".pdf"]::before {
+  content: "";
+  display: inline-block;
+  width: 1.25em;
+  height: 1.15em;
+  margin-right: 0.2em;
+  vertical-align: -0.22em;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 576 512'%3E%3Cpath d='M208 48H96c-8.8 0-16 7.2-16 16v384c0 8.8 7.2 16 16 16h80v48H96c-35.3 0-64-28.7-64-64V64C32 28.7 60.7 0 96 0h133.5c17 0 33.3 6.7 45.3 18.7l122.5 122.6c12 12 18.7 28.3 18.7 45.3v149.5h-48v-128h-88c-39.8 0-72-32.2-72-72v-88zm140.1 112L256 67.9V136c0 13.3 10.7 24 24 24zM240 380h32c33.1 0 60 26.9 60 60s-26.9 60-60 60h-12v28c0 11-9 20-20 20s-20-9-20-20V400c0-11 9-20 20-20m32 80c11 0 20-9 20-20s-9-20-20-20h-12v40zm96-80h32c28.7 0 52 23.3 52 52v64c0 28.7-23.3 52-52 52h-32c-11 0-20-9-20-20V400c0-11 9-20 20-20m32 128c6.6 0 12-5.4 12-12v-64c0-6.6-5.4-12-12-12h-12v88zm76-108c0-11 9-20 20-20h48c11 0 20 9 20 20s-9 20-20 20h-28v24h28c11 0 20 9 20 20s-9 20-20 20h-28v44c0 11-9 20-20 20s-20-9-20-20z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.fc-pub__rights {
+  margin-left: 0.3em;
+  color: var(--md-default-fg-color--light);
+}
+
+@container (min-width: 30rem) {
+  .fc-pub__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .md-typeset .fc-pub .fc-pub__year {
+    flex: none;
+    margin: 0;
+  }
+}
+
 /* No repository slot in the header: there is no repo_url (see
    zensical.toml), but the theme keeps the slot's width, which pushed the
    header's buttons well short of the footer's right edge. */
