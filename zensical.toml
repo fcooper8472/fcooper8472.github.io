@@ -23,6 +23,7 @@ nav = [
   { "Home" = "index.md" },
   { "CV" = "cv.md" },
   { "Publications" = "publications.md" },
+  { "Projects" = "projects.md" },
 ]
 
 extra_css = ["assets/extra.css"]
