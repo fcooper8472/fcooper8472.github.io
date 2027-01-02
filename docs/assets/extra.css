@@ -208,10 +208,12 @@
 }
 
 /* The home page's backdrop (docs/assets/flow.js): a canvas filling the main
-   area behind the hero, faint, and fading out towards its edges. */
+   area behind the hero, faint, and fading out towards its edges. It goes
+   behind the content with z-index -1 in the page's own stacking context:
+   isolating the main area instead would trap the phone menu, which lives
+   inside it, beneath the theme's overlay, blurred and unclickable. */
 .md-main:has(> .fc-flow) {
   position: relative;
-  isolation: isolate;
 }
 
 .fc-flow {

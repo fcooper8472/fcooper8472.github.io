@@ -14,7 +14,9 @@ Accessibility (WCAG 2.2 AA), on every page:
   - text spacing: with wider letter, word, line and paragraph spacing, the
     same;
   - reduced motion: nothing animates when less motion is asked for;
-  - the keyboard: everything that takes focus can be seen, and shows it.
+  - the keyboard: everything that takes focus can be seen, and shows it;
+  - the phone menu: once open, nothing covers its links, so they can be
+    seen and clicked.
 Privacy, on every page: no cookies, nothing in browser
 storage but the light or dark mode, and no requests to sites other than this
 one and the Plausible server.
@@ -133,6 +135,19 @@ FOCUSED = """() => {
   };
 }"""
 
+# The open phone menu's links, and whatever else is on top where each sits
+# (null for none). Something in front of the menu, such as the theme's
+# blurring overlay, would leave its links seen through a blur and unclickable.
+MENU_COVERED = """() => [...document.querySelectorAll('.md-nav--primary .md-nav__link')]
+  .filter(a => a.getClientRects().length && getComputedStyle(a).visibility !== 'hidden')
+  .map(a => {
+    const r = a.getBoundingClientRect();
+    const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return { link: a.textContent.trim(),
+             cover: !top || a.contains(top) || top.contains(a) ? null
+                    : top.tagName.toLowerCase() + [...top.classList].map(c => '.' + c).join('') };
+  })"""
+
 
 def check_pages(browser, paths):
     hosts = set()
@@ -145,12 +160,22 @@ def check_pages(browser, paths):
             privacy(page, ctx, path)
         ctx.close()
 
+        # The phone menu, open on every page: nothing in front of its links,
+        # and on the home page, axe.
         ctx = context(browser, hosts, viewport={"width": 390, "height": 844}, color_scheme=scheme)
         page = ctx.new_page()
-        page.goto(ORIGIN + "/", wait_until="networkidle")
-        page.click("button[data-md-component='drawer']")
-        page.wait_for_timeout(400)
-        axe(page, f"/ ({scheme}, phone menu open)")
+        for path in paths:
+            page.goto(ORIGIN + path, wait_until="networkidle")
+            page.click("button[data-md-component='drawer']")
+            page.wait_for_timeout(400)
+            links = page.evaluate(MENU_COVERED)
+            if not links:
+                fail(f"{path} ({scheme})", "the phone menu shows no links when opened")
+            for link in links:
+                if link["cover"]:
+                    fail(f"{path} ({scheme})", f"the phone menu's link '{link['link']}' is covered by {link['cover']}")
+            if path == "/":
+                axe(page, f"/ ({scheme}, phone menu open)")
         ctx.close()
 
     # Reflow, at 320 px.
